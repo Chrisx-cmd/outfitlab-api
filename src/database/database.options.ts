@@ -15,6 +15,9 @@ export function buildDatabaseOptions(
     password: env.DB_PASSWORD,
     database: isTest ? env.DB_TEST_NAME : env.DB_NAME,
     entities: [join(__dirname, '..', '**', '*.entity{.ts,.js}')],
+    migrations: [join(__dirname, 'migrations', '*{.ts,.js}')],
+    migrationsRun: isTest,
     synchronize: false,
+    uuidExtension: 'pgcrypto',
   };
 }
