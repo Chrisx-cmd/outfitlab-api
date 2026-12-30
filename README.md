@@ -40,6 +40,8 @@ npm run migration:run
 npm run start:dev
 ```
 
+La API responde en `http://localhost:3000/api/v1` y su documentación está en `http://localhost:3000/api/docs`.
+
 Para generar una migración a partir de las entidades:
 
 ```powershell
