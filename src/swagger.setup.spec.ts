@@ -3,8 +3,8 @@ import { OpenAPIObject } from '@nestjs/swagger';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { HealthController } from './health/health.controller';
+import { HealthService } from './health/health.service';
 import { configureApp } from './app.setup';
 import { configureSwagger } from './swagger.setup';
 
@@ -13,8 +13,18 @@ describe('configureSwagger', () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      controllers: [AppController],
-      providers: [AppService],
+      controllers: [HealthController],
+      providers: [
+        {
+          provide: HealthService,
+          useValue: {
+            check: jest.fn().mockResolvedValue({
+              status: 'ok',
+              database: 'conectada',
+            }),
+          },
+        },
+      ],
     }).compile();
 
     app = moduleRef.createNestApplication();
@@ -40,9 +50,10 @@ describe('configureSwagger', () => {
     const response = await request(app.getHttpServer())
       .get('/api/docs-json')
       .expect(200);
+
     const document = response.body as OpenAPIObject;
 
     expect(document.info.title).toBe('OutfitLab API');
-    expect(Object.keys(document.paths)).toEqual(['/api/v1']);
+    expect(Object.keys(document.paths)).toEqual(['/api/v1/health']);
   });
 });
